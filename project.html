@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mental Health Support System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f7f9;
+      color: #333;
+    }
+    h1, h2 {
+      color: #31708f;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+    }
+    /* Chatbot styles */
+    #chatbot {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      height: 300px;
+      overflow-y: auto;
+      background: white;
+      margin-bottom: 10px;
+    }
+    #chatbot p {
+      margin: 5px;
+    }
+    .user-msg {
+      text-align: right;
+      color: #2a9d8f;
+    }
+    .bot-msg {
+      text-align: left;
+      color: #264653;
+    }
+    #userInput {
+      width: 80%;
+      padding: 8px;
+    }
+    #sendBtn {
+      padding: 8px 12px;
+      background-color: #2a9d8f;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    /* Mood tracker styles */
+    #moodTracker {
+      margin-top: 30px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 7px rgba(0,0,0,0.1);
+    }
+    #moodTracker label {
+      margin-right: 15px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    #submitMood {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background-color: #31708f;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    /* Dashboard styles */
+    #dashboard {
+      margin-top: 30px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 7px rgba(0,0,0,0.1);
+    }
+    #dashboard ul {
+      list-style: none;
+      padding: 0;
+    }
+    #dashboard li {
+      padding: 6px;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mental Health Support System</h1>
+
+    <section>
+      <h2>AI Chatbot</h2>
+      <div id="chatbot">
+        <p class="bot-msg">Hi! How are you feeling today? You can tell me anything.</p>
+      </div>
+      <input type="text" id="userInput" placeholder="Type your message here..." />
+      <button id="sendBtn">Send</button>
+    </section>
+
+    <section id="moodTracker">
+      <h2>Mood Tracker</h2>
+      <form id="moodForm">
+        <label><input type="radio" name="mood" value="😊" /> 😊 Happy</label>
+        <label><input type="radio" name="mood" value="😔" /> 😔 Sad</label>
+        <label><input type="radio" name="mood" value="😟" /> 😟 Anxious</label>
+        <label><input type="radio" name="mood" value="😴" /> 😴 Tired</label>
+        <br />
+        <button type="submit" id="submitMood">Log Mood</button>
+      </form>
+    </section>
+
+    <section id="dashboard">
+      <h2>Mood Dashboard (This Session)</h2>
+      <ul id="moodList">
+        <!-- Logged moods appear here -->
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    // Chatbot functionality
+    const chatbot = document.getElementById('chatbot');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(message, className) {
+      const p = document.createElement('p');
+      p.className = className;
+      p.textContent = message;
+      chatbot.appendChild(p);
+      chatbot.scrollTop = chatbot.scrollHeight;
+    }
+
+    // Simple rule-based chatbot responses
+    function getBotResponse(userMessage) {
+      userMessage = userMessage.toLowerCase();
+      if (userMessage.includes('sad') || userMessage.includes('depressed')) {
+        return "I'm sorry you're feeling down. Try some deep breathing exercises.";
+      } else if (userMessage.includes('anxious') || userMessage.includes('nervous')) {
+        return "It's okay to feel anxious sometimes. Would you like some relaxation tips?";
+      } else if (userMessage.includes('happy')) {
+        return "That's great to hear! Keep up the positive vibe.";
+      } else if (userMessage.includes('tired') || userMessage.includes('burnout')) {
+        return "Make sure to get enough rest and take breaks when needed.";
+      } else {
+        return "Thanks for sharing. Remember, you're not alone!";
+      }
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const message = userInput.value.trim();
+      if (!message) return;
+      appendMessage(message, 'user-msg');
+      userInput.value = '';
+
+      setTimeout(() => {
+        const botResponse = getBotResponse(message);
+        appendMessage(botResponse, 'bot-msg');
+      }, 700);
+    });
+
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
+    // Mood Tracker functionality
+    const moodForm = document.getElementById('moodForm');
+    const moodList = document.getElementById('moodList');
+    const moodsLogged = [];
+
+    moodForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selectedMood = moodForm.mood.value;
+      if(!selectedMood) {
+        alert('Please select a mood to log.');
+        return;
+      }
+      // Store mood in array
+      moodsLogged.push({mood: selectedMood, time: new Date().toLocaleTimeString()});
+      updateDashboard();
+      moodForm.reset();
+      alert('Mood logged successfully!');
+    });
+
+    // Dashboard update function
+    function updateDashboard() {
+      moodList.innerHTML = '';
+      moodsLogged.forEach((entry, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${entry.time}: ${entry.mood}`;
+        moodList.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
